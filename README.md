@@ -1,56 +1,34 @@
-# sv
+# RII // ARCHIVE
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
-
-## Creating a project
-
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-npx sv@1.9.0 create --template minimal --types ts --add prettier tailwindcss="plugins:none" --install npm .
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
+A SvelteKit port of the RII Archive interactive library. It includes a 3D bookshelf, paginated reader, local archive storage, and the author studio.
 
 ## Developing
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+Install dependencies and start a development server:
 
 ```sh
+npm install
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
-
-To create a production version of your app:
+Run the Svelte checks and production build with:
 
 ```sh
+npm run check
 npm run build
 ```
 
-You can preview the production build with `npm run preview`.
+## Supabase
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+The app falls back to browser `localStorage` (`rii.books`) when Supabase is not configured. To connect a Supabase project, set these public environment variables:
+
+```env
+PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
+
+Run [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL editor. Configure authenticated author write policies separately; the local `rii-archive` passphrase is only a UI gate and is not a security boundary.
+
+## Author Studio
+
+Open `/studio` to manage drafts and published volumes. Use **Preview Volume** to read the current draft without publishing it. Optional subtitle, author, and acknowledgement fields appear in the front matter; the table of contents is generated from chapter parts and `§ Scene` headings.
