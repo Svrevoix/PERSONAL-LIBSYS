@@ -118,7 +118,7 @@
       }
     } catch (error) {
       console.error("Author authentication failed.", error);
-      authError = "[ AUTHENTICATION FAILED // CHECK CONNECTION ]";
+      authError = error instanceof Error ? error.message : String(error);
     } finally {
       busy = false;
     }

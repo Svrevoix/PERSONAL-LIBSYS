@@ -35,7 +35,7 @@ const storageKey = 'rii.books';
 function headers() {
 	return {
 		apikey: SUPABASE_ANON_KEY,
-		Authorization: `Bearer ${accessToken || SUPABASE_ANON_KEY}`,
+		...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
 		'Content-Type': 'application/json',
 		Prefer: 'resolution=merge-duplicates'
 	};
@@ -72,9 +72,35 @@ export const Store = {
 			headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
 			body: JSON.stringify({ email, password })
 		});
-		if (!response.ok) return false;
-		const result = (await response.json()) as { access_token?: string };
-		if (!result.access_token) return false;
+		const body = await response.text();
+		let result: {
+			access_token?: string;
+			error?: string;
+			error_description?: string;
+			message?: string;
+			msg?: string;
+		} = {};
+		if (body) {
+			try {
+				result = JSON.parse(body);
+			} catch {
+				if (!response.ok) throw new Error(body);
+				throw new Error(`Supabase sign-in returned invalid JSON (${response.status})`);
+			}
+		}
+		const errorMessage = [result.message, result.msg, result.error_description, result.error].find(
+			(message): message is string => typeof message === 'string' && message.trim().length > 0
+		);
+		if (!response.ok) {
+			throw new Error(
+				errorMessage ||
+					body ||
+					`Supabase sign-in failed (${response.status} ${response.statusText})`
+			);
+		}
+		if (!result.access_token) {
+			throw new Error(errorMessage || 'Supabase sign-in response did not include an access token');
+		}
 		accessToken = result.access_token;
 		return true;
 	},
